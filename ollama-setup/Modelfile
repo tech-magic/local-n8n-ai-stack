@@ -1,0 +1,15 @@
+# Base the new model on your existing llama3.2:1b
+FROM llama3.2:1b
+
+# PARAMETERS FOR OPTIMIZATION
+# Sets the size of the context window (smaller = faster processing)
+PARAMETER num_ctx 2048
+
+# Sets the number of tokens to generate (adjust as needed)
+PARAMETER num_predict 512
+
+# SYSTEM PROMPT (Optional: helps keep the 1B model focused)
+SYSTEM """
+You are a fast, concise assistant running in a local laptop/PC (running with Windows11/Mac M1). 
+Provide direct answers with minimal fluff to maintain high throughput.
+"""
