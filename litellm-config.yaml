@@ -1,0 +1,52 @@
+# Use below to test LiteLLM models with openai
+# curl -X POST http://localhost:4000/v1/chat/completions \
+#   -H "Content-Type: application/json" \
+#   -H "Authorization: Bearer YOUR_LITELLM_MASTER_KEY" \
+#   -d '{
+#     "model": "openai/n8n-default",
+#     "messages": [
+#       {"role": "user", "content": "Hello!"}
+#     ],
+#     "user": "test_user_manual",
+#     "metadata": {
+#       "user": "test_user_manual",
+#       "app": "manual_testing"
+#     },
+#     "tags": ["manual_testing", "test_user_manual"]
+#   }'
+
+router_settings:
+  model_group_alias:
+    "openai/n8n-default": "aws-nova-pro"
+    "n8n-default": "aws-nova-pro"
+
+model_list:
+  - model_name: aws-nova-pro
+    litellm_params:
+      model: os.environ/AWS_LLM_BASE_MODEL
+      aws_access_key_id: os.environ/AWS_ACCESS_KEY_ID
+      aws_secret_access_key: os.environ/AWS_SECRET_ACCESS_KEY
+      aws_region_name: os.environ/AWS_REGION_NAME
+      timeout: 130
+      stream_timeout: 100
+      model_info:
+        base_model: os.environ/AWS_LLM_BASE_MODEL
+
+litellm_settings:
+  # Enable cost tracking for all requests
+  set_completed_by: true
+  drop_params: true
+  # Database connection for storing spend data
+  database_url: os.environ/COST_DATABASE_URL
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  allow_master_key_free_inference: false
+
+  database_connection_pool_limit: 20
+
+  # Storing LLM Requests and Responses
+  store_model_in_db: true
+  store_prompts_in_spend_logs: true
+  maximum_spend_logs_retention_period: 7d
+  maximum_spend_logs_retention_interval: 1d
