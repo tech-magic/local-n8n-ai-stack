@@ -126,6 +126,7 @@ services:
       N8N_RUNNERS_AUTH_TOKEN: ${N8N_RUNNERS_AUTH_TOKEN}
     volumes:
       - n8n-data:/home/node/.n8n
+      - ./workflows:/workflows
 
   runners:
     image: ghcr.io/n8n-io/runners:${N8N_VERSION}
@@ -190,3 +191,34 @@ services:
     ports:
       - "8080:8080"
     env_file: .env
+
+  crewai-runner:
+    image: python:3.12-slim
+    working_dir: /app/generated_crew
+    env_file: .env
+    environment:
+      OPENAI_API_BASE: http://litellm:4000/v1
+      OPENAI_API_KEY: ${LITELLM_MASTER_KEY}
+      OPENAI_MODEL_NAME: openai/n8n-default
+      MEMORY_BACKENDS: ${MEMORY_BACKENDS:-postgres}
+      POSTGRES_DSN: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:${POSTGRES_PORT}/crewai_memory_db
+      REDIS_URL: redis://crewai-redis:6379/0
+      MONGO_URI: mongodb://crewai-mongo:27017
+    volumes:
+      - ./crewai-compiler:/app
+      - ./workflows:/workflows:ro
+    depends_on:
+      litellm:
+        condition: service_started
+      postgres:
+        condition: service_healthy
+    profiles: ["crewai"]
+    command: ["sleep", "infinity"]
+
+  crewai-redis:
+    image: redis/redis-stack:latest
+    profiles: ["memory-all"]
+
+  crewai-mongo:
+    image: mongo:7
+    profiles: ["memory-all"]

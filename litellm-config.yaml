@@ -19,6 +19,7 @@ router_settings:
   model_group_alias:
     "openai/n8n-default": "aws-nova-pro"
     "n8n-default": "aws-nova-pro"
+    "codex-default": "aws-nova-pro"
 
 model_list:
   - model_name: aws-nova-pro
@@ -27,6 +28,7 @@ model_list:
       aws_access_key_id: os.environ/AWS_ACCESS_KEY_ID
       aws_secret_access_key: os.environ/AWS_SECRET_ACCESS_KEY
       aws_region_name: os.environ/AWS_REGION_NAME
+      max_tokens: 8192
       timeout: 130
       stream_timeout: 100
       model_info:
